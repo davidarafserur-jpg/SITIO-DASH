@@ -12,6 +12,7 @@
     "dev": "netlify dev",
     "local": "node scripts/build.mjs && node scripts/local.mjs",
     "stripe:prueba": "node scripts/stripe-prueba.mjs",
+    "stripe:produccion": "node scripts/stripe-prueba.mjs --produccion",
     "qr": "node scripts/qr-vendedores.mjs",
     "test": "node --test"
   },

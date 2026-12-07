@@ -8,11 +8,21 @@ import path from 'node:path';
 import Stripe from 'stripe';
 import { cargarEnv, raiz } from './env.mjs';
 
+// Producción:  node scripts/stripe-sitio-pruebas.mjs https://dashmediccare.com --produccion
+//   (llave sk_live_ en STRIPE_SECRET_KEY_LIVE; los IDs se leen de .env.produccion)
 cargarEnv();
-const llave = process.env.STRIPE_SECRET_KEY || '';
-if (!/^sk_test_/.test(llave)) { console.error('✖ Hace falta la llave de PRUEBA (sk_test_) en .env'); process.exit(1); }
+const PRODUCCION = process.argv.includes('--produccion');
+if (PRODUCCION) {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const f = path.join(raiz, '.env.produccion');
+  if (existsSync(f)) for (const l of readFileSync(f, 'utf8').split(/\r?\n/)) { const m = l.match(/^([A-Z0-9_]+)=(.*)$/); if (m) process.env[m[1]] = m[2]; }
+}
+const llave = (PRODUCCION ? process.env.STRIPE_SECRET_KEY_LIVE : process.env.STRIPE_SECRET_KEY) || '';
+if (PRODUCCION ? !/^(sk|rk)_live_/.test(llave) : !/^sk_test_/.test(llave)) {
+  console.error(`✖ Hace falta la llave ${PRODUCCION ? 'REAL (sk_live_) en STRIPE_SECRET_KEY_LIVE' : 'de PRUEBA (sk_test_) en STRIPE_SECRET_KEY'} en .env`); process.exit(1);
+}
 const sitio = (process.argv[2] || '').replace(/\/$/, '');
-if (!/^https:\/\//.test(sitio)) { console.error('✖ Indica la URL https del sitio de pruebas'); process.exit(1); }
+if (!/^https:\/\//.test(sitio)) { console.error('✖ Indica la URL https del sitio'); process.exit(1); }
 
 const stripe = new Stripe(llave);
 const EVENTOS = [

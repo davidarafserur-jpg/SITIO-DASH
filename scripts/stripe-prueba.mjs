@@ -1,18 +1,27 @@
-// Crea en Stripe (SÓLO modo prueba) el producto, los 3 precios y los 3 Payment Links,
-// y guarda sus IDs en .env.   Uso:  npm run stripe:prueba
-// Se puede correr varias veces: reutiliza lo que ya exista (por lookup_key / metadata).
+// Crea en Stripe el producto, los precios, los Payment Links, los precios de empresa y el cupón
+// Fundadores. Se puede correr varias veces: reutiliza lo que ya exista (por lookup_key / metadata).
+//   Pruebas:     npm run stripe:prueba          → llave sk_test_ de .env (STRIPE_SECRET_KEY); IDs a .env
+//   Producción:  npm run stripe:produccion      → llave sk_live_ de .env (STRIPE_SECRET_KEY_LIVE); IDs a .env.produccion
 import Stripe from 'stripe';
-import { actualizarEnv, cargarEnv } from './env.mjs';
+import path from 'node:path';
+import { actualizarEnv as actualizarEnvBase, cargarEnv, raiz } from './env.mjs';
 
 cargarEnv();
-const llave = process.env.STRIPE_SECRET_KEY || '';
-if (!/^sk_test_/.test(llave)) {
-  console.error('\n✖ Pon tu llave secreta de PRUEBA (sk_test_…) en el archivo .env, en STRIPE_SECRET_KEY=');
-  console.error('  Este script se niega a trabajar con llaves reales (sk_live_).\n');
+const PRODUCCION = process.argv.includes('--produccion');
+const llave = (PRODUCCION ? process.env.STRIPE_SECRET_KEY_LIVE : process.env.STRIPE_SECRET_KEY) || '';
+if (PRODUCCION && !/^(sk|rk)_live_/.test(llave)) {
+  console.error('\n✖ Para producción pega la llave REAL (sk_live_… o rk_live_…) en .env, en STRIPE_SECRET_KEY_LIVE=\n');
   process.exit(1);
 }
+if (!PRODUCCION && !/^sk_test_/.test(llave)) {
+  console.error('\n✖ Pon tu llave secreta de PRUEBA (sk_test_…) en el archivo .env, en STRIPE_SECRET_KEY=');
+  console.error('  Para producción usa: npm run stripe:produccion\n');
+  process.exit(1);
+}
+const actualizarEnv = (cambios) => actualizarEnvBase(cambios, PRODUCCION ? path.join(raiz, '.env.produccion') : undefined);
 const stripe = new Stripe(llave);
-const sitio = (process.env.SITE_URL || 'http://localhost:8888').replace(/\/$/, '');
+const sitio = (PRODUCCION ? (process.env.SITE_URL_PRODUCCION || 'https://dashmediccare.com') : (process.env.SITE_URL || 'http://localhost:8888')).replace(/\/$/, '');
+console.log(`Modo: ${PRODUCCION ? 'PRODUCCIÓN (cobros reales)' : 'prueba'} · sitio ${sitio}`);
 
 const PLANES = [
   { clave: 'mensual', nombre: 'Mensual', monto: 63684, recurrente: true },

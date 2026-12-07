@@ -16,12 +16,12 @@ export function cargarEnv() {
 }
 
 /** Escribe o reemplaza variables en .env, conservando el resto del archivo. */
-export function actualizarEnv(cambios) {
-  let texto = existsSync(archivoEnv) ? readFileSync(archivoEnv, 'utf8') : '';
+export function actualizarEnv(cambios, archivo = archivoEnv) {
+  let texto = existsSync(archivo) ? readFileSync(archivo, 'utf8') : '';
   for (const [k, v] of Object.entries(cambios)) {
     const re = new RegExp(`^\\s*${k}\\s*=.*$`, 'm');
     texto = re.test(texto) ? texto.replace(re, `${k}=${v}`) : `${texto.replace(/\s*$/, '')}\n${k}=${v}\n`;
-    process.env[k] = v;
+    if (archivo === archivoEnv) process.env[k] = v;
   }
-  writeFileSync(archivoEnv, texto);
+  writeFileSync(archivo, texto);
 }
