@@ -107,7 +107,7 @@ Configuración → Facturación → **Portal de clientes**:
 - Permitir cancelar suscripciones **al final del periodo de facturación**.
 - Activa el **enlace de inicio de sesión** y pégalo en `STRIPE_PORTAL_LOGIN` de `mi-cuenta.html`.
 
-> **Mínimo de 3 meses (`MINIMO_MESES`, 3 por defecto):** si el **cliente** cancela antes de completar 3 cobros, al recibir `customer.subscription.deleted` se registra la baja y se emite una factura por los meses que faltan (`metadata.tipo = minimo`), cobrada a su tarjeta. El cliente recibe un correo de confirmación y `ADMIN_EMAIL` un aviso. Ese cobro aparece en `Cobros` con tipo `minimo` y **no genera comisión** (sólo se comisiona el servicio que efectivamente se dio). Si la cancelación fue por pago fallido o disputa, no se cobra: sólo se avisa. Si el cargo es rechazado, Stripe reintenta y, al agotar los reintentos, llega un aviso.
+> **Mínimo de 3 meses (`MINIMO_MESES`, 3 por defecto):** si el **cliente** cancela antes de completar 3 cobros, al recibir `customer.subscription.deleted` se registra la baja y se emite una factura por los meses que faltan (`metadata.tipo = minimo`), cobrada a su tarjeta. El cliente recibe un correo de confirmación y `ADMIN_EMAIL` un aviso. Ese cobro aparece en `Cobros` con tipo `minimo` y **no genera comisión** (sólo se comisiona el servicio que efectivamente se dio). Si la cancelación fue por pago fallido o disputa, no se cobra: sólo se avisa. Para cancelar **sin** cobrar el mínimo (pruebas, cortesías), agrega en Stripe a la suscripción el metadata `sin_minimo = si` antes de cancelarla. Si el cargo es rechazado, Stripe reintenta y, al agotar los reintentos, llega un aviso.
 
 ### 3.5 Registrar el webhook
 Desarrolladores → **Webhooks → Agregar endpoint**:
