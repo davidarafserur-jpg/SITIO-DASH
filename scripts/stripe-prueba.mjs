@@ -152,4 +152,4 @@ for (const [codigo, emp] of Object.entries(EMPRESAS)) {
     console.log(`Cupón ${emp.fundadores.cupon}: ${emp.fundadores.porcentaje}% en el primer pago`);
   }
 }
-console.log('\n✔ Listo. Los IDs quedaron guardados en .env (modo prueba).');
+console.log(`\n✔ Listo. Los IDs quedaron guardados en ${PRODUCCION ? '.env.produccion (PRODUCCIÓN)' : '.env (modo prueba)'}.`);
